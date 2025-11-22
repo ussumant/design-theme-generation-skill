@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moodboard Analyzer - Design Theme Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --success: #10B981;
+            --text: #111827;
+            --text-secondary: #6B7280;
+            --border: #E5E7EB;
+            --bg: #FFFFFF;
+            --bg-secondary: #F9FAFB;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 48px 24px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        .card {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .help-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .moodboard-list {
+            margin-bottom: 16px;
+        }
+
+        .moodboard-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .moodboard-item-content {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text);
+            word-break: break-all;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #F3F4F6;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: #EF4444;
+            padding: 4px 8px;
+        }
+
+        .btn-danger:hover {
+            background: #FEE2E2;
+        }
+
+        .output-section {
+            margin-top: 32px;
+        }
+
+        .output-box {
+            background: #F9FAFB;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 24px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+
+        .copy-notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .template-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .template-card {
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary);
+            background: var(--bg-secondary);
+        }
+
+        .template-card.selected {
+            border-color: var(--primary);
+            background: #EEF2FF;
+        }
+
+        .template-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .template-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .examples-section {
+            margin-top: 16px;
+            padding: 16px;
+            background: #FEF3C7;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .examples-section strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .examples-section ul {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 Design Theme Generator</h1>
+            <p class="subtitle">Create professional design themes from moodboard analysis</p>
+        </header>
+
+        <!-- Product Context -->
+        <div class="card">
+            <h2 class="section-title">1. Product Context</h2>
+
+            <div class="form-group">
+                <label for="productName">Product Name</label>
+                <input type="text" id="productName" placeholder="e.g., Kokoro, MyFinance, Zenith">
+            </div>
+
+            <div class="form-group">
+                <label for="productType">Product Type</label>
+                <select id="productType">
+                    <option value="">Select product type...</option>
+                    <option value="saas">B2B SaaS</option>
+                    <option value="consumer">Consumer App</option>
+                    <option value="meditation">Meditation/Wellness</option>
+                    <option value="language">Language Learning</option>
+                    <option value="fintech">Fintech/Banking</option>
+                    <option value="developer">Developer Tool</option>
+                    <option value="ecommerce">E-commerce</option>
+                    <option value="editorial">Blog/Editorial</option>
+                    <option value="pet">Pet Care</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="emotion">Desired Emotion (2-3 keywords)</label>
+                <input type="text" id="emotion" placeholder="e.g., calm, grounded, present">
+                <p class="help-text">What should users feel when using your product?</p>
+            </div>
+
+            <div class="form-group">
+                <label for="audience">Target Audience</label>
+                <input type="text" id="audience" placeholder="e.g., 25-40 design-conscious professionals">
+            </div>
+
+            <div class="form-group">
+                <label for="antiPattern">Anti-patterns to Avoid</label>
+                <textarea id="antiPattern" placeholder="e.g., Corporate wellness programs, gamification anxiety, purple meditation clichés"></textarea>
+                <p class="help-text">What design patterns or competitors do you want to avoid?</p>
+            </div>
+        </div>
+
+        <!-- Moodboard -->
+        <div class="card">
+            <h2 class="section-title">2. Moodboard References</h2>
+
+            <div class="form-group">
+                <label for="moodboardInput">Add Reference (URL or description)</label>
+                <div style="display: flex; gap: 12px;">
+                    <input type="text" id="moodboardInput" placeholder="e.g., stripe.com or 'Modern meditation app with warm colors'">
+                    <button class="btn btn-primary" onclick="addMoodboardItem()">Add</button>
+                </div>
+                <p class="help-text">Add 3-7 visual examples. Can be URLs or descriptions.</p>
+            </div>
+
+            <div class="moodboard-list" id="moodboardList"></div>
+
+            <div class="examples-section">
+                <strong>💡 Good Moodboard Examples:</strong>
+                <ul>
+                    <li>calm.com - Soft backgrounds and natural imagery</li>
+                    <li>linear.app - Brutalist dark mode functionality</li>
+                    <li>Japanese tea room aesthetic</li>
+                    <li>Stripe homepage - clean confidence</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Template Selector -->
+        <div class="card">
+            <h2 class="section-title">3. Aesthetic Direction (Optional)</h2>
+            <p class="help-text" style="margin-bottom: 16px;">Pre-select an aesthetic or let Claude analyze your moodboard</p>
+
+            <div class="template-selector">
+                <div class="template-card" data-aesthetic="">
+                    <div class="template-title">Auto-detect</div>
+                    <div class="template-desc">Let Claude analyze</div>
+                </div>
+                <div class="template-card" data-aesthetic="wabi-sabi">
+                    <div class="template-title">Wabi-sabi</div>
+                    <div class="template-desc">Natural, imperfect</div>
+                </div>
+                <div class="template-card" data-aesthetic="neo-memphis">
+                    <div class="template-title">Neo-Memphis</div>
+                    <div class="template-desc">Playful, geometric</div>
+                </div>
+                <div class="template-card" data-aesthetic="brutalism">
+                    <div class="template-title">Brutalism</div>
+                    <div class="template-desc">Raw, functional</div>
+                </div>
+                <div class="template-card" data-aesthetic="modern-saas">
+                    <div class="template-title">Modern SaaS</div>
+                    <div class="template-desc">Clean, professional</div>
+                </div>
+                <div class="template-card" data-aesthetic="organic">
+                    <div class="template-title">Organic</div>
+                    <div class="template-desc">Natural, warm</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate -->
+        <div class="card">
+            <button class="btn btn-primary" style="width: 100%;" onclick="generatePrompt()">
+                ✨ Generate Claude Prompt
+            </button>
+        </div>
+
+        <!-- Output -->
+        <div class="output-section" id="outputSection" style="display: none;">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">Generated Prompt</h2>
+                    <button class="btn btn-secondary btn-small" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+                </div>
+                <div class="output-box" id="outputBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copy-notification" id="copyNotification">Copied to clipboard!</div>
+
+    <script>
+        let moodboardItems = [];
+        let selectedAesthetic = '';
+
+        // Template selection
+        document.querySelectorAll('.template-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedAesthetic = card.dataset.aesthetic;
+            });
+        });
+
+        // Select auto-detect by default
+        document.querySelector('.template-card[data-aesthetic=""]').classList.add('selected');
+
+        // Add moodboard item
+        function addMoodboardItem() {
+            const input = document.getElementById('moodboardInput');
+            const value = input.value.trim();
+
+            if (value) {
+                moodboardItems.push(value);
+                renderMoodboardList();
+                input.value = '';
+            }
+        }
+
+        // Enter key to add
+        document.getElementById('moodboardInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addMoodboardItem();
+            }
+        });
+
+        // Render moodboard list
+        function renderMoodboardList() {
+            const list = document.getElementById('moodboardList');
+
+            if (moodboardItems.length === 0) {
+                list.innerHTML = '';
+                return;
+            }
+
+            list.innerHTML = moodboardItems.map((item, index) => `
+                <div class="moodboard-item">
+                    <div class="moodboard-item-content">${index + 1}. ${item}</div>
+                    <button class="btn btn-danger btn-small" onclick="removeMoodboardItem(${index})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        // Remove moodboard item
+        function removeMoodboardItem(index) {
+            moodboardItems.splice(index, 1);
+            renderMoodboardList();
+        }
+
+        // Generate prompt
+        function generatePrompt() {
+            const productName = document.getElementById('productName').value.trim();
+            const productType = document.getElementById('productType').value;
+            const emotion = document.getElementById('emotion').value.trim();
+            const audience = document.getElementById('audience').value.trim();
+            const antiPattern = document.getElementById('antiPattern').value.trim();
+
+            // Validation
+            if (!productName) {
+                alert('Please enter a product name');
+                return;
+            }
+
+            if (moodboardItems.length === 0) {
+                alert('Please add at least one moodboard reference');
+                return;
+            }
+
+            // Build prompt
+            let prompt = `Analyze this moodboard for ${productName}`;
+            if (productType) {
+                const typeMap = {
+                    'saas': 'B2B SaaS product',
+                    'consumer': 'consumer app',
+                    'meditation': 'meditation/wellness app',
+                    'language': 'language learning app',
+                    'fintech': 'fintech/banking app',
+                    'developer': 'developer tool',
+                    'ecommerce': 'e-commerce site',
+                    'editorial': 'blog/editorial site',
+                    'pet': 'pet care app'
+                };
+                prompt += ` (${typeMap[productType] || productType})`;
+            }
+            prompt += ':\n\n';
+
+            // Add moodboard references
+            prompt += 'MOODBOARD REFERENCES:\n';
+            moodboardItems.forEach((item, index) => {
+                prompt += `${index + 1}. ${item}\n`;
+            });
+            prompt += '\n';
+
+            // Add context
+            if (emotion || audience || antiPattern) {
+                prompt += 'CONTEXT:\n';
+                if (emotion) prompt += `Desired emotion: ${emotion}\n`;
+                if (audience) prompt += `Target audience: ${audience}\n`;
+                if (antiPattern) prompt += `Anti-patterns to avoid: ${antiPattern}\n`;
+                prompt += '\n';
+            }
+
+            // Add aesthetic hint if selected
+            if (selectedAesthetic) {
+                prompt += `AESTHETIC DIRECTION: ${selectedAesthetic}\n\n`;
+            }
+
+            // Add instructions
+            prompt += 'EXTRACT AND PROVIDE:\n';
+            prompt += '1. Common design DNA across examples\n';
+            prompt += '2. Color palette (3-5 colors with hex codes)\n';
+            prompt += '3. Typography recommendations (2 fonts with weights)\n';
+            prompt += '4. Spacing patterns and scale\n';
+            prompt += '5. Visual style keywords\n';
+            prompt += '6. Motion/animation guidance\n';
+            prompt += '7. Complete aesthetic prompt ready to use\n\n';
+            prompt += 'Format the final aesthetic prompt with:\n';
+            prompt += '- Style description\n';
+            prompt += '- Typography (specific fonts + weights)\n';
+            prompt += '- Colors (hex codes + purposes)\n';
+            prompt += '- Motion (timing + style)\n';
+            prompt += '- Background/textures\n';
+            prompt += '- Layout guidance\n';
+            prompt += '- AVOID list (explicit anti-patterns)';
+
+            // Display output
+            document.getElementById('outputBox').textContent = prompt;
+            document.getElementById('outputSection').style.display = 'block';
+
+            // Scroll to output
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            const output = document.getElementById('outputBox').textContent;
+            navigator.clipboard.writeText(output).then(() => {
+                const notification = document.getElementById('copyNotification');
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 2000);
+            });
+        }
+
+        // Save to localStorage
+        function saveToLocalStorage() {
+            const data = {
+                productName: document.getElementById('productName').value,
+                productType: document.getElementById('productType').value,
+                emotion: document.getElementById('emotion').value,
+                audience: document.getElementById('audience').value,
+                antiPattern: document.getElementById('antiPattern').value,
+                moodboardItems: moodboardItems,
+                selectedAesthetic: selectedAesthetic
+            };
+            localStorage.setItem('moodboardAnalyzer', JSON.stringify(data));
+        }
+
+        // Load from localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('moodboardAnalyzer');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('productName').value = data.productName || '';
+                document.getElementById('productType').value = data.productType || '';
+                document.getElementById('emotion').value = data.emotion || '';
+                document.getElementById('audience').value = data.audience || '';
+                document.getElementById('antiPattern').value = data.antiPattern || '';
+                moodboardItems = data.moodboardItems || [];
+                selectedAesthetic = data.selectedAesthetic || '';
+
+                renderMoodboardList();
+
+                // Select saved aesthetic
+                if (selectedAesthetic) {
+                    document.querySelectorAll('.template-card').forEach(card => {
+                        if (card.dataset.aesthetic === selectedAesthetic) {
+                            card.classList.add('selected');
+                        }
+                    });
+                }
+            }
+        }
+
+        // Load on page load
+        window.addEventListener('load', loadFromLocalStorage);
+    </script>
+</body>
+</html>
